@@ -33,7 +33,7 @@ const AdminLayout = () => {
             </Nav.Link>
           </Nav>
         </Col>
-        <Col md={9} lg={10} className="p-3">
+        <Col as="main" md={9} lg={10} className="p-3">
           <Outlet />
         </Col>
       </Row>

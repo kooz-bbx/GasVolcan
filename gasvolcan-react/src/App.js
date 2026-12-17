@@ -52,7 +52,7 @@ const RepartidorEntregas = lazy(() => import('./pages/repartidor/RepartidorEntre
 const TiendaLayout = () => (
   <>
     <Navigation />
-    <Container className="gv-contenedor">
+    <Container as="main" className="gv-contenedor">
       <Outlet />
     </Container>
     <Footer />

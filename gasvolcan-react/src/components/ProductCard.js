@@ -10,7 +10,7 @@ import { obtenerCategoria } from '../data/baseDatos';
 const ProductCard = ({ producto, onAgregar }) => {
   const categoria = obtenerCategoria(producto.categoriaId);
   return (
-    <Card className="producto-card h-100">
+    <Card as="article" className="producto-card h-100">
       <Link to={`/productos/${producto.codigo}`}>
         <Card.Img variant="top" src={resolverImagen(producto.imagen)} alt={producto.nombre} />
       </Link>

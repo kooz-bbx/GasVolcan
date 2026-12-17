@@ -1,5 +1,5 @@
 import React from 'react';
-import { Row, Col } from 'react-bootstrap';
+import { Row, Col, Ratio } from 'react-bootstrap';
 import Seccion from '../components/Seccion';
 
 const EQUIPO = [
@@ -31,6 +31,22 @@ const Nosotros = () => (
           </Col>
         ))}
       </Row>
+    </Seccion>
+
+    <Seccion titulo="Uso seguro del gas" icono="bi-play-circle">
+      <p>
+        Antes de recibir tu cilindro, revisa este video de la Superintendencia de Electricidad y
+        Combustibles (SEC) con las medidas de seguridad en la venta de cilindros de gas.
+      </p>
+      <Ratio aspectRatio="16x9" className="gv-video">
+        <iframe
+          src="https://www.youtube.com/embed/i-H7x2uzVDo"
+          title="Medidas de seguridad en la venta de cilindros de gas (SEC)"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          loading="lazy"
+        />
+      </Ratio>
     </Seccion>
 
     <Seccion titulo="Nuestra Misión" icono="bi-bullseye">

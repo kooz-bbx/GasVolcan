@@ -21,6 +21,11 @@ describe('Componente ProductCard', () => {
     expect(screen.queryByText(/^-\d+%$/)).toBeNull();
   });
 
+  it('HTML semántico: la tarjeta se dibuja como <article>', () => {
+    const { container } = renderTarjeta(PRODUCTOS_SEMILLA[1]);
+    expect(container.querySelector('article.producto-card')).not.toBeNull();
+  });
+
   it('renderizado condicional: un producto en oferta muestra su descuento', () => {
     renderTarjeta(PRODUCTOS_SEMILLA[0]); // CL001 10%
     expect(screen.getByText('-10%')).toBeTruthy();

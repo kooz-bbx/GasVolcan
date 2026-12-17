@@ -107,3 +107,15 @@ td .btn-enviar, td .btn-limpiar { padding: 5px 12px; }
   .gv-header, .gv-footer, .no-imprimir, .alert { display: none !important; }
   .gv-seccion { box-shadow: none; border: 0; }
 }
+
+/* Video y mapa embebidos (Nosotros y Contacto) */
+.gv-video,
+.gv-seccion .ratio {
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+.gv-seccion iframe {
+  border: 0;
+}
