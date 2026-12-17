@@ -59,7 +59,7 @@ src/
 ```
 
 ## Flujo de compra
-Carrito → **Checkout** (se rellena solo si hay sesión) → `POST /ordenes`: el **backend** calcula los precios, descuenta el stock y procesa el pago simulado:
+Carrito → **Checkout** (se rellena solo si hay sesión) → `POST /ordenes`: el **backend** calcula los precios, revisa el stock y procesa el pago simulado. El stock **se descuenta cuando la compra queda pagada**: con tarjeta al aprobarse el pago y en efectivo cuando el repartidor entrega y cobra (si se cancela un pedido ya pagado, el stock se devuelve):
 - Efectivo: siempre aprobado → **Pago correcto** (boleta, *Imprimir boleta en PDF*, *Enviar boleta por email* simulado).
 - Tarjeta: 16 dígitos; si termina en `0000` se rechaza → **Pago con error** → *Volver a realizar el pago* (reutiliza la misma orden).
 
@@ -68,6 +68,6 @@ La empresa tiene 2 camiones, 3 repartidores y 1 operadora. La operadora registra
 `pendiente → asignado → en camino → entregado` (la operadora puede cancelar).
 
 ## Pruebas (Jasmine + Karma)
-78 pruebas en `src/tests`. Las llamadas al backend se simulan con espías de Jasmine (`spyOn(ordenesApi, 'comprar')`, etc.), por eso corren sin servidor ni base de datos.
+91 pruebas en `src/tests` (`npm test`; Chrome corre sin ventana y el informe de cobertura queda en `coverage/html/index.html`). Las llamadas al backend se simulan con espías de Jasmine (`spyOn(ordenesApi, 'comprar')`, etc.), por eso corren sin servidor ni base de datos.
 Cubren: renderizado y props, estado (formularios, carrito), eventos, mocks, lógica (validaciones, copia local de datos, órdenes, reparto),
 login con JWT, **persistencia de sesión** (tokens guardados → `GET /auth/me`), **restricción por rol** (`RutaProtegida`) y el flujo de checkout.

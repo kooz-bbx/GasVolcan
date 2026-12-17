@@ -35,7 +35,8 @@ Integración entre el **frontend** (React) y el **backend** (Spring Boot + MySQL
 1. El cliente agrega productos al **carrito** (se guarda solo en `localStorage`: código y cantidad).
 2. En **Checkout** completa sus datos y pulsa *Pagar ahora* → `Checkout.js` llama a `pagarCompra()` (`ordenService.js`).
 3. `pagarCompra` envía `POST /api/v1/ordenes` con cliente, entrega, método de pago e **ítems solo con código y cantidad**.
-4. El backend (`OrdenService.crearCompra`) busca los productos, **calcula los precios**, valida el stock, procesa el pago simulado, descuenta el stock y guarda la orden en MySQL. Responde la orden con estado `pendiente` o `pago-fallido`.
+4. El backend (`OrdenService.crearCompra`) busca los productos, **calcula los precios**, valida el stock, procesa el pago simulado y guarda la orden en MySQL. Responde la orden con estado `pendiente` o `pago-fallido`.
+   El stock se descuenta solo cuando la compra queda **pagada**: con tarjeta en ese momento; en efectivo, cuando el repartidor marca *entregado* (`OrdenService.cambiarEstado`). Si se cancela un pedido ya pagado, el stock se devuelve.
 5. El frontend guarda la orden en la copia local, vuelve a pedir `GET /productos` (stock actualizado) y navega a la pantalla de éxito o de error.
 
 Lectura de datos: al abrir la app y en cada cambio de página, `DatosProvider` llama a `sincronizar(rol)` y descarga solo lo que ese rol puede ver:

@@ -19,7 +19,8 @@ export function obtenerMisOrdenes(sesion) {
   return listarOrdenes().filter((o) => (o.propietario || 'invitado') === propietario);
 }
 
-// Guarda la orden en la copia local y refresca el stock (el backend lo descuenta al comprar)
+// Guarda la orden en la copia local y refresca el stock
+// (el backend lo descuenta cuando la compra queda pagada: tarjeta al comprar, efectivo al entregar)
 async function registrarOrden(orden) {
   guardarFila('ordenes', orden);
   try { await recargarProductos(); } catch (e) { /* el stock se actualiza en la próxima carga */ }
@@ -160,6 +161,10 @@ export async function cambiarEstadoPedido(numero, nuevoEstado) {
   try {
     const actualizada = await ordenesApi.cambiarEstado(numero, nuevoEstado);
     guardarFila('ordenes', actualizada);
+    // al entregar (pago en efectivo) o cancelar (pago con tarjeta) el stock cambia en el backend
+    if (['entregado', 'cancelado'].includes(nuevoEstado)) {
+      try { await recargarProductos(); } catch (e) { /* se actualiza en la próxima carga */ }
+    }
     return { ok: true, motivo: '', orden: actualizada };
   } catch (error) {
     return { ok: false, motivo: mensajeDeError(error), orden: null, estadoHttp: estadoHttp(error) };
