@@ -1,11 +1,11 @@
 // Pruebas de COMPONENTE: listado admin con estado (useState), MOCK de window.confirm y de la API REST
 import React from 'react';
-import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import AdminProductos from '../pages/admin/AdminProductos';
 import { obtenerProducto } from '../data/baseDatos';
 import { productosApi } from '../api/gasVolcanApi';
-import { errorHttp, prepararCache } from '../test-utils';
+import { errorHttp, esperarHasta, prepararCache } from '../test-utils';
 
 const renderListado = () => render(<MemoryRouter><AdminProductos /></MemoryRouter>);
 
@@ -25,7 +25,8 @@ describe('Componente AdminProductos', () => {
     renderListado();
     fireEvent.click(screen.getAllByRole('button', { name: 'Eliminar' })[3]); // CL004
     expect(confirmar).toHaveBeenCalled();
-    await waitFor(() => expect(screen.queryByText('CL004')).toBeNull());
+    await esperarHasta(() => screen.queryByText('CL004') === null, 'que desaparezca la fila CL004');
+    expect(screen.queryByText('CL004')).toBeNull();
     expect(eliminar).toHaveBeenCalledWith('CL004');
     expect(obtenerProducto('CL004')).toBeNull();
   });

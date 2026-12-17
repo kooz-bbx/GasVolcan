@@ -57,8 +57,13 @@ module.exports = function (config) {
         ],
       },
       plugins: [
-        // El código usa process.env.PUBLIC_URL (lo define react-scripts en la app real)
-        new webpack.DefinePlugin({ 'process.env.PUBLIC_URL': JSON.stringify('') }),
+        // El código usa process.env.* (en la app real lo define react-scripts).
+        // En el navegador de Karma no existe "process", así que se reemplazan aquí:
+        // sin esto, http.js falla al cargar y las pruebas con sesión se caen.
+        new webpack.DefinePlugin({
+          'process.env.PUBLIC_URL': JSON.stringify(''),
+          'process.env.REACT_APP_API_URL': JSON.stringify(''),
+        }),
       ],
     },
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -16,7 +16,7 @@ export const CAMIONES_PRUEBA = [
 ];
 
 const usuario = (run, nombre, apellidos, correo, tipoUsuario) => ({
-  run, nombre, apellidos, correo, tipoUsuario, region: 'Ñuble', comuna: 'Chillán', direccion: 'Calle 1',
+  run, nombre, apellidos, correo, tipoUsuario, region: 'Región de Ñuble', comuna: 'Chillán', direccion: 'Calle 1',
 });
 export const ADMIN = usuario('111111111', 'Benjamín', 'Rojas', 'admin@duoc.cl', 'Administrador');
 export const OPERADORA = usuario('333333333', 'Camila', 'Soto', 'operadora@duoc.cl', 'Operadora');
@@ -61,7 +61,9 @@ export function simularBackend() {
     ['listar', 'repartidores'].forEach((m) => { if (api[m]) spyOn(api, m).and.returnValue(Promise.resolve([])); });
   });
   ['todas', 'mias', 'misEntregas'].forEach((m) => spyOn(ordenesApi, m).and.returnValue(Promise.resolve([])));
-  spyOn(authApi, 'yo').and.returnValue(Promise.reject(new Error('sin sesión')));
+  // callFake: la promesa rechazada se crea solo si alguien llama a /auth/me (si no, Jasmine
+  // la reporta como "Unhandled promise rejection")
+  spyOn(authApi, 'yo').and.callFake(() => Promise.reject(new Error('sin sesión')));
 }
 
 // Error como el que lanza Axios cuando el backend responde con un código HTTP
@@ -78,3 +80,11 @@ export function renderConApp(ui, { ruta = '/', sesion } = {}) {
     </AuthProvider>
   );
 }
+
+// Espera (hasta 1 s) a que una condición se cumpla.
+// OJO: waitFor de Testing Library solo reintenta si la función LANZA un error, y los expect de
+// Jasmine no lanzan (anotan el fallo y siguen). Por eso aquí se lanza un Error mientras no se cumpla.
+export const esperarHasta = (condicion, descripcion = 'la condición esperada') =>
+  waitFor(() => {
+    if (!condicion()) throw new Error(`Todavía no se cumple: ${descripcion}`);
+  });

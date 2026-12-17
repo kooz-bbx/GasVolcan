@@ -1,6 +1,6 @@
 // Pruebas de LÓGICA y COMPONENTE: la operadora asigna camión + repartidor y el repartidor ve su entrega
 import React from 'react';
-import { screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
 import {
   camionesDisponibles, crearPedidoTelefonico, repartidoresDisponibles,
 } from '../services/ordenService';
@@ -10,7 +10,7 @@ import { ordenesApi, productosApi } from '../api/gasVolcanApi';
 import OperadoraDespacho from '../pages/operadora/OperadoraDespacho';
 import RepartidorEntregas from '../pages/repartidor/RepartidorEntregas';
 import {
-  CAMIONES_PRUEBA, ENZO, JAVIERA, OPERADORA, ordenDePrueba, prepararCache, renderConApp,
+  CAMIONES_PRUEBA, ENZO, esperarHasta, JAVIERA, OPERADORA, ordenDePrueba, prepararCache, renderConApp,
   REPARTIDORES_PRUEBA,
 } from '../test-utils';
 import { PRODUCTOS_SEMILLA } from '../data/datos';
@@ -66,8 +66,9 @@ describe('Despacho: operadora y repartidor', () => {
     fireEvent.change(screen.getByTestId('select-repartidor-GV-6005'), { target: { value: JAVIERA.run } });
     fireEvent.click(screen.getByTestId('asignar-GV-6005'));
 
-    await waitFor(() => expect(screen.getByTestId('mensaje-despacho').textContent)
-      .toMatch(/asignado a Javiera Muñoz Vera en el camión PHZX-45/));
+    await esperarHasta(() => /asignado a/.test(screen.getByTestId('mensaje-despacho').textContent), 'mensaje de asignación');
+    expect(screen.getByTestId('mensaje-despacho').textContent)
+      .toMatch(/asignado a Javiera Muñoz Vera en el camión PHZX-45/);
     expect(asignar.calls.mostRecent().args[1].camion).toBe('PHZX-45');
     expect(screen.queryByTestId('pendiente-GV-6005')).toBeNull();
     expect(obtenerOrden('GV-6005').estado).toBe('asignado');
@@ -82,7 +83,8 @@ describe('Despacho: operadora y repartidor', () => {
     fireEvent.change(screen.getByTestId('select-camion-GV-6009'), { target: { value: 'KLRT-11' } });
     fireEvent.change(screen.getByTestId('select-repartidor-GV-6009'), { target: { value: ENZO.run } });
     fireEvent.click(screen.getByTestId('asignar-GV-6009'));
-    await waitFor(() => expect(screen.getByTestId('mensaje-despacho').textContent).toMatch(/ya va en ruta/));
+    await esperarHasta(() => /ya va en ruta/.test((screen.queryByTestId('mensaje-despacho') || {}).textContent), 'mensaje de rechazo');
+    expect(screen.getByTestId('mensaje-despacho').textContent).toMatch(/ya va en ruta/);
     expect(screen.getByTestId('pendiente-GV-6009')).toBeTruthy(); // sigue pendiente
   });
 
@@ -101,9 +103,11 @@ describe('Despacho: operadora y repartidor', () => {
     expect(screen.getByTestId('cobro-GV-6006').textContent).toMatch(/Cobrar en efectivo/);
 
     fireEvent.click(screen.getByTestId('accion-en-camino-GV-6006'));
-    await waitFor(() => expect(obtenerOrden('GV-6006').estado).toBe('en-camino'));
+    await esperarHasta(() => obtenerOrden('GV-6006').estado === 'en-camino', 'pedido en camino');
+    expect(obtenerOrden('GV-6006').estado).toBe('en-camino');
     fireEvent.click(await screen.findByTestId('accion-entregado-GV-6006'));
-    await waitFor(() => expect(obtenerOrden('GV-6006').estado).toBe('entregado'));
+    await esperarHasta(() => obtenerOrden('GV-6006').estado === 'entregado', 'pedido entregado');
+    expect(obtenerOrden('GV-6006').estado).toBe('entregado');
     expect(await screen.findByTestId('sin-entregas')).toBeTruthy();
     expect(estado.calls.count()).toBe(2);
   });

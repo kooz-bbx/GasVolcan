@@ -1,12 +1,12 @@
 // Pruebas de FLUJO: checkout con prefill, pago correcto y pago con error (backend simulado con espías)
 import React from 'react';
-import { screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { screen, fireEvent, cleanup } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import Checkout from '../pages/Checkout';
 import CompraExitosa from '../pages/CompraExitosa';
 import PagoError from '../pages/PagoError';
 import {
-  renderConApp, prepararCache, ordenDePrueba, errorHttp, ADMIN,
+  renderConApp, prepararCache, ordenDePrueba, errorHttp, ADMIN, esperarHasta,
 } from '../test-utils';
 import { guardarCarrito } from '../services/carritoService';
 import { listarOrdenes } from '../data/baseDatos';
@@ -98,7 +98,8 @@ describe('Checkout', () => {
     spyOn(ordenesApi, 'comprar').and.returnValue(Promise.reject(errorHttp(409, 'Stock insuficiente de Cilindro GLP 5 kg')));
     renderConApp(<Rutas />, { ruta: '/checkout', sesion: ADMIN });
     fireEvent.click(screen.getByRole('button', { name: /pagar ahora/i }));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Stock insuficiente/));
+    await esperarHasta(() => /Stock insuficiente/.test((screen.queryByRole('alert') || {}).textContent), 'aviso de stock');
+    expect(screen.getByRole('alert').textContent).toMatch(/Stock insuficiente/);
     expect(JSON.parse(localStorage.getItem('gv_carrito')).length).toBe(1);
   });
 });
