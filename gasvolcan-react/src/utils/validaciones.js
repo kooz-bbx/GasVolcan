@@ -136,3 +136,12 @@ export function resolverImagen(ruta) {
   if (/^(https?:)?\/\//.test(ruta) || ruta.startsWith('data:')) return ruta;
   return (process.env.PUBLIC_URL || '') + '/' + ruta.replace(/^\//, '');
 }
+
+// Sugerencias para el <datalist> del correo: completa lo escrito con los dominios permitidos.
+// Ej: "maria" -> ["maria@duoc.cl", "maria@profesor.duoc.cl", "maria@gmail.com"]
+export const sugerenciasCorreo = (valor) => {
+  const texto = (valor || '').trim().toLowerCase();
+  const [local, dominio = ''] = texto.split('@');
+  if (!local) return [];
+  return DOMINIOS_PERMITIDOS.filter((d) => d.startsWith(dominio)).map((d) => `${local}@${d}`);
+};

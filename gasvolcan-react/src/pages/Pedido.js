@@ -50,25 +50,27 @@ const Pedido = () => {
           <Row>
             <Col md={6} className="mb-3">
               <Form.Label htmlFor="nombre">Nombre Completo</Form.Label>
-              <Form.Control id="nombre" placeholder="Ej: Juan Pérez" isInvalid={!!errors.nombre}
+              <Form.Control id="nombre" placeholder="Ej: Juan Pérez" autoComplete="name" isInvalid={!!errors.nombre}
                 {...register('nombre', { required: 'El nombre es obligatorio' })} />
               {errors.nombre && <div className="error-message">{errors.nombre.message}</div>}
             </Col>
             <Col md={6} className="mb-3">
               <Form.Label htmlFor="telefono">Teléfono de Contacto</Form.Label>
-              <Form.Control id="telefono" type="tel" maxLength={14} placeholder="+56 9 1234 5678"
+              <Form.Control id="telefono" type="tel" maxLength={14} placeholder="+56 9 1234 5678" autoComplete="tel"
+                aria-describedby="telefono-ayuda"
                 isInvalid={!!errors.telefono}
                 {...register('telefono', {
                   required: 'El teléfono es obligatorio',
                   validate: (v) => errorTelefono(v) || true,
                   onChange: (e) => setValue('telefono', limitarTelefono(e.target.value)),
                 })} />
+              <Form.Text id="telefono-ayuda" muted>Celular chileno: +56 9 y 8 dígitos.</Form.Text>
               {errors.telefono && <div className="error-message">{errors.telefono.message}</div>}
             </Col>
           </Row>
           <div className="mb-3">
             <Form.Label htmlFor="direccion">Dirección de Entrega</Form.Label>
-            <Form.Control id="direccion" placeholder="Calle, número, comuna" isInvalid={!!errors.direccion}
+            <Form.Control id="direccion" placeholder="Calle, número, comuna" autoComplete="street-address" isInvalid={!!errors.direccion}
               {...register('direccion', { required: 'La dirección es obligatoria' })} />
             {errors.direccion && <div className="error-message">{errors.direccion.message}</div>}
           </div>

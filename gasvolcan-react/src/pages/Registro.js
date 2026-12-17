@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import Seccion from '../components/Seccion';
 import CampoSelectRegion from '../components/CampoSelectRegion';
+import SugerenciasCorreo from '../components/SugerenciasCorreo';
 import { mensajeDeError } from '../api/http';
 import { registrarCliente } from '../services/usuarioService';
 import {
@@ -36,7 +37,9 @@ const Registro = () => {
   const campo = (id, etiqueta, opciones = {}) => (
     <div className="mb-3">
       <Form.Label htmlFor={id}>{etiqueta}</Form.Label>
-      <Form.Control id={id} isInvalid={!!errors[id]} {...opciones.props} {...register(id, opciones.reglas)} />
+      <Form.Control id={id} isInvalid={!!errors[id]} aria-describedby={opciones.ayuda ? `${id}-ayuda` : undefined}
+        {...opciones.props} {...register(id, opciones.reglas)} />
+      {opciones.ayuda && <Form.Text id={`${id}-ayuda`} muted>{opciones.ayuda}</Form.Text>}
       {errors[id] && <div className="error-message">{errors[id].message}</div>}
     </div>
   );
@@ -48,7 +51,8 @@ const Registro = () => {
         <Row>
           <Col md={6}>
             {campo('run', 'RUN (sin puntos ni guión)', {
-              props: { maxLength: 9, placeholder: 'Ej: 190110222' },
+              props: { maxLength: 9, placeholder: 'Ej: 190110222', autoComplete: 'off', inputMode: 'text' },
+              ayuda: 'Sin puntos ni guion, con dígito verificador al final (puede ser K).',
               reglas: {
                 required: 'El RUN es obligatorio',
                 validate: (v) => errorRun(v) || true,
@@ -56,16 +60,17 @@ const Registro = () => {
             })}
           </Col>
           <Col md={6}>
-            {campo('nombre', 'Nombre', { props: { placeholder: 'Ej: María', maxLength: 50 }, reglas: { required: 'El nombre es obligatorio' } })}
+            {campo('nombre', 'Nombre', { props: { placeholder: 'Ej: María', maxLength: 50, autoComplete: 'given-name' }, reglas: { required: 'El nombre es obligatorio' } })}
           </Col>
         </Row>
         <Row>
           <Col md={6}>
-            {campo('apellidos', 'Apellidos', { props: { placeholder: 'Ej: González Soto', maxLength: 100 }, reglas: { required: 'Los apellidos son obligatorios' } })}
+            {campo('apellidos', 'Apellidos', { props: { placeholder: 'Ej: González Soto', maxLength: 100, autoComplete: 'family-name' }, reglas: { required: 'Los apellidos son obligatorios' } })}
           </Col>
           <Col md={6}>
             {campo('correo', 'Correo', {
-              props: { type: 'email', placeholder: 'nombre@duoc.cl' },
+              props: { type: 'email', placeholder: 'nombre@duoc.cl', autoComplete: 'email', list: 'correo-sugerencias' },
+              ayuda: 'Solo correos @duoc.cl, @profesor.duoc.cl o @gmail.com.',
               reglas: {
                 required: 'El correo es obligatorio',
                 validate: (v) => errorCorreo(v) || true,
@@ -76,13 +81,14 @@ const Registro = () => {
         <Row>
           <Col md={6}>
             {campo('contrasena', 'Contraseña', {
-              props: { type: 'password', maxLength: 10, placeholder: 'Entre 4 y 10 caracteres' },
+              props: { type: 'password', maxLength: 10, placeholder: 'Entre 4 y 10 caracteres', autoComplete: 'new-password' },
+              ayuda: 'Entre 4 y 10 caracteres.',
               reglas: { required: 'La contraseña es obligatoria', validate: (v) => errorContrasena(v) || true },
             })}
           </Col>
           <Col md={6}>
             {campo('confirmarContrasena', 'Confirmar Contraseña', {
-              props: { type: 'password', maxLength: 10, placeholder: 'Repite tu contraseña' },
+              props: { type: 'password', maxLength: 10, placeholder: 'Repite tu contraseña', autoComplete: 'new-password' },
               reglas: {
                 required: 'Debes confirmar la contraseña',
                 validate: (v) => errorConfirmacion(v, watch('contrasena')) || true,
@@ -91,11 +97,13 @@ const Registro = () => {
           </Col>
         </Row>
         {campo('fechaNacimiento', 'Fecha de Nacimiento (opcional)', {
-          props: { type: 'date', min: '1900-01-01', max: '2005-12-31' },
+          props: { type: 'date', min: '1900-01-01', max: '2005-12-31', autoComplete: 'bday' },
+          ayuda: 'Debes haber nacido en 2005 o antes.',
           reglas: { validate: (v) => errorFechaNacimiento(v) || true },
         })}
+        <SugerenciasCorreo id="correo-sugerencias" valor={watch('correo')} />
         <CampoSelectRegion register={register} watch={watch} errors={errors} />
-        {campo('direccion', 'Dirección', { props: { maxLength: 300, placeholder: 'Calle, número, referencia' }, reglas: { required: 'La dirección es obligatoria' } })}
+        {campo('direccion', 'Dirección', { props: { maxLength: 300, placeholder: 'Calle, número, referencia', autoComplete: 'street-address' }, reglas: { required: 'La dirección es obligatoria' } })}
 
         {creado && (
           <Alert variant="success" role="status">

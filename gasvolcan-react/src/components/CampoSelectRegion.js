@@ -12,7 +12,7 @@ const CampoSelectRegion = ({ register, watch, errors }) => {
     <Row>
       <Col md={6} className="mb-3">
         <Form.Label htmlFor="region">Región</Form.Label>
-        <Form.Select id="region" isInvalid={!!errors.region} {...register('region', { required: 'Selecciona una región' })}>
+        <Form.Select id="region" autoComplete="address-level1" isInvalid={!!errors.region} {...register('region', { required: 'Selecciona una región' })}>
           <option value="">Seleccione la región</option>
           {REGIONES.map((r) => (
             <option key={r.region} value={r.region}>{r.region}</option>
@@ -22,7 +22,7 @@ const CampoSelectRegion = ({ register, watch, errors }) => {
       </Col>
       <Col md={6} className="mb-3">
         <Form.Label htmlFor="comuna">Comuna</Form.Label>
-        <Form.Select id="comuna" isInvalid={!!errors.comuna} {...register('comuna', { required: 'Selecciona una comuna' })}>
+        <Form.Select id="comuna" autoComplete="address-level2" isInvalid={!!errors.comuna} {...register('comuna', { required: 'Selecciona una comuna' })}>
           <option value="">{region ? 'Seleccione la comuna' : 'Seleccione primero una región'}</option>
           {region && region.comunas.map((c) => (
             <option key={c} value={c}>{c}</option>

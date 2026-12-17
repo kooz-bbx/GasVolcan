@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Row, Col, Form, Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import CampoSelectRegion from './CampoSelectRegion';
+import SugerenciasCorreo from './SugerenciasCorreo';
 import { METODOS_PAGO, OPCIONES_ENTREGA } from '../data/datos';
 import { errorCorreo, errorTarjeta, formatearCLP } from '../utils/validaciones';
 
@@ -36,19 +37,22 @@ const CheckoutForm = ({ valoresIniciales, total, onPagar }) => {
       <Row>
         <Col md={6} className="mb-3">
           <Form.Label htmlFor="nombre">Nombre*</Form.Label>
-          <Form.Control id="nombre" isInvalid={!!errors.nombre} {...register('nombre', { required: 'El nombre es obligatorio' })} />
+          <Form.Control id="nombre" autoComplete="given-name" isInvalid={!!errors.nombre} {...register('nombre', { required: 'El nombre es obligatorio' })} />
           {err('nombre')}
         </Col>
         <Col md={6} className="mb-3">
           <Form.Label htmlFor="apellidos">Apellidos*</Form.Label>
-          <Form.Control id="apellidos" isInvalid={!!errors.apellidos} {...register('apellidos', { required: 'Los apellidos son obligatorios' })} />
+          <Form.Control id="apellidos" autoComplete="family-name" isInvalid={!!errors.apellidos} {...register('apellidos', { required: 'Los apellidos son obligatorios' })} />
           {err('apellidos')}
         </Col>
       </Row>
       <div className="mb-3">
         <Form.Label htmlFor="correo">Correo*</Form.Label>
-        <Form.Control id="correo" type="email" isInvalid={!!errors.correo}
+        <Form.Control id="correo" type="email" autoComplete="email" list="correo-sugerencias"
+          aria-describedby="correo-ayuda" isInvalid={!!errors.correo}
           {...register('correo', { required: 'El correo es obligatorio', validate: (v) => errorCorreo(v) || true })} />
+        <SugerenciasCorreo id="correo-sugerencias" valor={watch('correo')} />
+        <Form.Text id="correo-ayuda" muted>Solo correos @duoc.cl, @profesor.duoc.cl o @gmail.com. Ahí te llega la boleta.</Form.Text>
         {err('correo')}
       </div>
 
@@ -56,12 +60,12 @@ const CheckoutForm = ({ valoresIniciales, total, onPagar }) => {
       <Row>
         <Col md={8} className="mb-3">
           <Form.Label htmlFor="calle">Calle*</Form.Label>
-          <Form.Control id="calle" isInvalid={!!errors.calle} {...register('calle', { required: 'La calle es obligatoria' })} />
+          <Form.Control id="calle" autoComplete="address-line1" placeholder="Ej: Av. Libertad 1234" isInvalid={!!errors.calle} {...register('calle', { required: 'La calle es obligatoria' })} />
           {err('calle')}
         </Col>
         <Col md={4} className="mb-3">
           <Form.Label htmlFor="departamento">Departamento (opcional)</Form.Label>
-          <Form.Control id="departamento" placeholder="Ej: 603" {...register('departamento')} />
+          <Form.Control id="departamento" autoComplete="address-line2" placeholder="Ej: 603" {...register('departamento')} />
         </Col>
       </Row>
       <CampoSelectRegion register={register} watch={watch} errors={errors} />
@@ -88,7 +92,8 @@ const CheckoutForm = ({ valoresIniciales, total, onPagar }) => {
       {metodo === 'tarjeta' && (
         <div className="mb-3">
           <Form.Label htmlFor="numeroTarjeta">Número de tarjeta (16 dígitos)</Form.Label>
-          <Form.Control id="numeroTarjeta" maxLength={16} placeholder="Ej: 4111111111111111" isInvalid={!!errors.numeroTarjeta}
+          <Form.Control id="numeroTarjeta" maxLength={16} placeholder="Ej: 4111111111111111"
+            autoComplete="cc-number" inputMode="numeric" isInvalid={!!errors.numeroTarjeta}
             {...register('numeroTarjeta', { validate: (v) => watch('metodo') !== 'tarjeta' || errorTarjeta(v) || true })} />
           {err('numeroTarjeta')}
           <small className="text-muted">Pago simulado: una tarjeta que termina en 0000 será rechazada.</small>

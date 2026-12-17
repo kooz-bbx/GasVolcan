@@ -4,7 +4,7 @@ import { screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import Login from '../pages/Login';
 import RutaProtegida from '../components/RutaProtegida';
-import { renderConApp, simularBackend, errorHttp, ADMIN, OPERADORA, ENZO } from '../test-utils';
+import { renderConApp, simularBackend, errorHttp, esperarHasta, ADMIN, OPERADORA, ENZO } from '../test-utils';
 import { authApi } from '../api/gasVolcanApi';
 import { guardarTokens, leerTokens } from '../api/http';
 
@@ -37,6 +37,17 @@ describe('Componente Login', () => {
     fireEvent.click(screen.getByRole('button', { name: /iniciar sesión/i }));
     expect(await screen.findByText('El correo es obligatorio')).toBeTruthy();
     expect(screen.getByText('La contraseña es obligatoria')).toBeTruthy();
+  });
+
+  it('el correo tiene autocompletar y sugerencias de dominio (datalist)', async () => {
+    renderConApp(<Rutas />, { ruta: '/login' });
+    const correo = screen.getByLabelText('Correo');
+    expect(correo.getAttribute('autocomplete')).toBe('username');
+    expect(screen.getByLabelText('Contraseña').getAttribute('autocomplete')).toBe('current-password');
+    fireEvent.change(correo, { target: { value: 'maria' } });
+    const lista = document.getElementById(correo.getAttribute('list'));
+    await esperarHasta(() => lista.querySelectorAll('option').length === 3, 'las 3 sugerencias');
+    expect(lista.querySelector('option').value).toBe('maria@duoc.cl');
   });
 
   it('con credenciales incorrectas (401) muestra un mensaje y no guarda tokens', async () => {

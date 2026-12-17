@@ -48,7 +48,7 @@ const AdminUsuarioForm = () => {
         <Row>
           <Col md={6} className="mb-3">
             <Form.Label htmlFor="run">RUN (sin puntos ni guión)</Form.Label>
-            <Form.Control id="run" maxLength={9} readOnly={editando} isInvalid={!!errors.run}
+            <Form.Control id="run" maxLength={9} readOnly={editando} autoComplete="off" isInvalid={!!errors.run}
               {...register('run', {
                 required: 'El RUN es obligatorio',
                 // al editar el RUN no se puede cambiar, así que no se vuelve a validar
@@ -58,7 +58,7 @@ const AdminUsuarioForm = () => {
           </Col>
           <Col md={6} className="mb-3">
             <Form.Label htmlFor="nombre">Nombre</Form.Label>
-            <Form.Control id="nombre" maxLength={50} isInvalid={!!errors.nombre}
+            <Form.Control id="nombre" maxLength={50} autoComplete="off" isInvalid={!!errors.nombre}
               {...register('nombre', { required: 'El nombre es obligatorio' })} />
             {err('nombre')}
           </Col>
@@ -66,13 +66,13 @@ const AdminUsuarioForm = () => {
         <Row>
           <Col md={6} className="mb-3">
             <Form.Label htmlFor="apellidos">Apellidos</Form.Label>
-            <Form.Control id="apellidos" maxLength={100} isInvalid={!!errors.apellidos}
+            <Form.Control id="apellidos" maxLength={100} autoComplete="off" isInvalid={!!errors.apellidos}
               {...register('apellidos', { required: 'Los apellidos son obligatorios' })} />
             {err('apellidos')}
           </Col>
           <Col md={6} className="mb-3">
             <Form.Label htmlFor="correo">Correo</Form.Label>
-            <Form.Control id="correo" type="email" isInvalid={!!errors.correo}
+            <Form.Control id="correo" type="email" autoComplete="off" isInvalid={!!errors.correo}
               {...register('correo', {
                 required: 'El correo es obligatorio',
                 validate: (v) => errorCorreo(v) || true,
@@ -83,7 +83,7 @@ const AdminUsuarioForm = () => {
         <Row>
           <Col md={6} className="mb-3">
             <Form.Label htmlFor="contrasena">{editando ? 'Nueva contraseña (opcional)' : 'Contraseña'}</Form.Label>
-            <Form.Control id="contrasena" type="password" maxLength={10} isInvalid={!!errors.contrasena}
+            <Form.Control id="contrasena" type="password" maxLength={10} autoComplete="new-password" isInvalid={!!errors.contrasena}
               {...register('contrasena', {
                 validate: (v) => (editando && v === '' ? true : errorContrasena(v) || true),
               })} />
@@ -99,7 +99,7 @@ const AdminUsuarioForm = () => {
         <CampoSelectRegion register={register} watch={watch} errors={errors} />
         <div className="mb-3">
           <Form.Label htmlFor="direccion">Dirección</Form.Label>
-          <Form.Control id="direccion" maxLength={300} isInvalid={!!errors.direccion}
+          <Form.Control id="direccion" maxLength={300} autoComplete="off" isInvalid={!!errors.direccion}
             {...register('direccion', { required: 'La dirección es obligatoria' })} />
           {err('direccion')}
         </div>

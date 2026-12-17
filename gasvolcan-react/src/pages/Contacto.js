@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { Row, Col, Form, Button, Alert } from 'react-bootstrap';
+import { Row, Col, Form, Button, Alert, Ratio } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import Seccion from '../components/Seccion';
+import SugerenciasCorreo from '../components/SugerenciasCorreo';
 import { errorCorreo, errorTelefono, limitarTelefono } from '../utils/validaciones';
 
 const INICIAL = { nombre: '', email: '', telefono: '+56 9', asunto: '', mensaje: '' };
 
 const Contacto = () => {
-  const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm({ defaultValues: INICIAL });
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm({ defaultValues: INICIAL });
   const [enviado, setEnviado] = useState(false);
 
   const onSubmit = () => {
@@ -23,19 +24,22 @@ const Contacto = () => {
           <Form onSubmit={handleSubmit(onSubmit)} noValidate>
             <div className="mb-3">
               <Form.Label htmlFor="nombre">Nombre Completo</Form.Label>
-              <Form.Control id="nombre" maxLength={100} placeholder="Ej: María González" isInvalid={!!errors.nombre}
+              <Form.Control id="nombre" maxLength={100} placeholder="Ej: María González" autoComplete="name" isInvalid={!!errors.nombre}
                 {...register('nombre', { required: 'El nombre es obligatorio' })} />
               {errors.nombre && <div className="error-message">{errors.nombre.message}</div>}
             </div>
             <div className="mb-3">
               <Form.Label htmlFor="email">Correo Electrónico</Form.Label>
-              <Form.Control id="email" type="email" maxLength={100} placeholder="nombre@duoc.cl" isInvalid={!!errors.email}
+              <Form.Control id="email" type="email" maxLength={100} placeholder="nombre@duoc.cl" autoComplete="email"
+                list="email-sugerencias" aria-describedby="email-ayuda" isInvalid={!!errors.email}
                 {...register('email', { required: 'El correo es obligatorio', validate: (v) => errorCorreo(v) || true })} />
+              <SugerenciasCorreo id="email-sugerencias" valor={watch('email')} />
+              <Form.Text id="email-ayuda" muted>Solo correos @duoc.cl, @profesor.duoc.cl o @gmail.com.</Form.Text>
               {errors.email && <div className="error-message">{errors.email.message}</div>}
             </div>
             <div className="mb-3">
               <Form.Label htmlFor="telefono">Teléfono (opcional)</Form.Label>
-              <Form.Control id="telefono" type="tel" maxLength={14} isInvalid={!!errors.telefono}
+              <Form.Control id="telefono" type="tel" maxLength={14} autoComplete="tel" isInvalid={!!errors.telefono}
                 {...register('telefono', {
                   validate: (v) => (v === '+56 9' ? true : errorTelefono(v) || true),
                   onChange: (e) => setValue('telefono', limitarTelefono(e.target.value)),
@@ -75,6 +79,13 @@ const Contacto = () => {
           <div className="contact-info"><h5><i className="bi bi-telephone" /> Teléfono</h5><p>+56 42 123 4567</p></div>
           <div className="contact-info"><h5><i className="bi bi-clock" /> Horario</h5><p>Lun-Sáb: 8:30 - 19:00</p></div>
           <div className="contact-info"><h5><i className="bi bi-envelope" /> Email</h5><p>contacto@gaselvolcan.cl</p></div>
+          <Ratio aspectRatio="4x3" className="mt-2">
+            <iframe
+              src="https://maps.google.com/maps?q=Chill%C3%A1n%2C%20Chile&z=13&output=embed"
+              title="Mapa de Chillán, Región de Ñuble"
+              loading="lazy"
+            />
+          </Ratio>
         </Col>
       </Row>
     </Seccion>

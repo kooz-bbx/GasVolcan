@@ -10,6 +10,9 @@ import {
   errorCodigoProducto, errorDescuento, errorEnteroNoNegativo, errorPrecio,
 } from '../../utils/validaciones';
 
+// Imágenes que ya existen en public/img (sugerencias del campo Imagen)
+const IMAGENES_SUGERIDAS = ['img/gas5.jpg', 'img/gas11.jpg', 'img/gas15.jpg', 'img/gas45.jpg'];
+
 const VACIO = {
   codigo: '', nombre: '', descripcion: '', categoriaId: '', precio: '', descuento: 0,
   stock: '', stockCritico: '', imagen: '',
@@ -70,7 +73,7 @@ const AdminProductoForm = () => {
           </Col>
           <Col md={6} className="mb-3">
             <Form.Label htmlFor="nombre">Nombre</Form.Label>
-            <Form.Control id="nombre" maxLength={100} isInvalid={!!errors.nombre}
+            <Form.Control id="nombre" maxLength={100} autoComplete="off" isInvalid={!!errors.nombre}
               {...register('nombre', { required: 'El nombre es obligatorio' })} />
             {err('nombre')}
           </Col>
@@ -117,7 +120,12 @@ const AdminProductoForm = () => {
           </Col>
           <Col md={4} className="mb-3">
             <Form.Label htmlFor="imagen">Imagen (ruta o URL)</Form.Label>
-            <Form.Control id="imagen" placeholder="img/gas11.jpg" {...register('imagen')} />
+            <Form.Control id="imagen" placeholder="img/gas11.jpg" autoComplete="off" list="imagenes-sugeridas"
+              aria-describedby="imagen-ayuda" {...register('imagen')} />
+            <datalist id="imagenes-sugeridas">
+              {IMAGENES_SUGERIDAS.map((ruta) => <option key={ruta} value={ruta} />)}
+            </datalist>
+            <Form.Text id="imagen-ayuda" muted>Elige una imagen de la lista o pega una URL.</Form.Text>
           </Col>
         </Row>
         {error && <Alert variant="danger" role="alert">{error}</Alert>}

@@ -1,7 +1,7 @@
 // Pruebas de LÓGICA: funciones puras de validación (sin DOM)
 import {
   capitalizarTexto, errorConfirmacion, errorContrasena, errorCorreo,
-  errorTelefono, limitarTelefono, validarRun,
+  errorTelefono, limitarTelefono, sugerenciasCorreo, validarRun,
 } from '../utils/validaciones';
 
 describe('Validaciones del formulario', () => {
@@ -36,5 +36,12 @@ describe('Validaciones del formulario', () => {
 
   it('Formato de texto: capitaliza cada palabra', () => {
     expect(capitalizarTexto('benjamin alegria')).toBe('Benjamin Alegria');
+  });
+
+  it('Sugerencias de correo: completa lo escrito con los dominios permitidos', () => {
+    expect(sugerenciasCorreo('maria')).toEqual(['maria@duoc.cl', 'maria@profesor.duoc.cl', 'maria@gmail.com']);
+    expect(sugerenciasCorreo('maria@g')).toEqual(['maria@gmail.com']);
+    expect(sugerenciasCorreo('maria@hotmail')).toEqual([]);
+    expect(sugerenciasCorreo('')).toEqual([]);
   });
 });
